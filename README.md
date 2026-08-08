@@ -32,7 +32,18 @@
 
 Activity Monitor tells you an app has an *energy impact of 47*. JuiceFlow tells you what that actually means: **quit it and get 38 more minutes of battery.**
 
-> 🇫🇷 The app UI is currently in French. Localization would be a fantastic first contribution — see [Contributing](#contributing).
+> 🇨🇳 本 Fork 已提供**简体中文界面**。上游原版 UI 为法语，欢迎向官方仓库提交本地化 PR。
+
+## 构建（简体中文版）
+
+```sh
+git clone https://github.com/2922178532/JuiceFlow-Chinese.git
+cd JuiceFlow-Chinese
+xcode-select --install   # 若尚未安装 Command Line Tools
+./scripts/bundle.sh      # 生成 build/JuiceFlow.app
+```
+
+精确模式需配置 powermetrics sudo 权限（设置 → 测量 → 开启精确模式，或见下方 Precision mode 说明）。
 
 ## Features
 
