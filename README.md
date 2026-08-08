@@ -2,6 +2,16 @@
   <img src="docs/assets/icon.png" width="128" alt="JuiceFlow icon">
 </p>
 
+<h1 align="center">JuiceFlow 简体中文版</h1>
+
+<p align="center">
+  基于 <a href="https://github.com/imadhy/juice-flow">imadhy/juice-flow</a> 的简体中文 Fork。
+</p>
+
+<p align="center"><b>改动摘要</b>：全中文界面 · macOS 菜单栏中文 · 菜单栏始终显示实时功耗（W）</p>
+
+---
+
 <h1 align="center">JuiceFlow</h1>
 
 <p align="center">

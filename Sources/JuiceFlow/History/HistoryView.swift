@@ -2,8 +2,7 @@ import AppKit
 import Charts
 import SwiftUI
 
-/// Onglet Historique : courbe de batterie 24 h, résumé du jour,
-/// top des consommateurs du jour.
+/// 历史标签页：24 小时电量曲线、今日摘要、今日耗电 Top。
 struct HistoryView: View {
     @Environment(HistoryService.self) private var history
     @Environment(ProcessService.self) private var processes
@@ -45,52 +44,44 @@ struct HistoryView: View {
         energyDelta = history.energyDeltaVersusYesterday()
     }
 
-    // MARK: - Résumé du jour
-
     private var summaryChips: some View {
         HStack(spacing: 12) {
             StatChip(icon: "battery.100percent", color: .green,
                      value: TimeFormat.hours(Double(summary.minutesOnBattery) / 60),
-                     label: "sur batterie aujourd'hui")
+                     label: "今日用电池时长")
             StatChip(icon: "bolt.fill", color: .yellow,
                      value: String(format: "%.1f Wh", summary.energyWh),
                      label: energyDelta.map {
-                         String(format: "consommés · %+.0f %% vs hier", $0)
-                     } ?? "consommés aujourd'hui")
+                         String(format: "已消耗 · 较昨日 %+.0f %%", $0)
+                     } ?? "今日已消耗")
         }
     }
 
-    // MARK: - Courbe 24 h
-
     private var curveCard: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Niveau de batterie · 24 h")
+            Text("电池电量 · 24 小时")
                 .font(.headline)
 
             if curve.count < 2 {
-                emptyState("La courbe se dessinera au fil des minutes…")
+                emptyState("曲线将随时间逐分钟绘制…")
             } else {
                 Chart(curve) { point in
                     AreaMark(
-                        x: .value("Heure", point.timestamp),
-                        y: .value("Niveau", point.percentage)
+                        x: .value("时间", point.timestamp),
+                        y: .value("电量", point.percentage)
                     )
-                    // Un souffle, pas une dalle : à 100 % constant, une aire
-                    // dense remplirait tout le graphe.
                     .foregroundStyle(
                         LinearGradient(colors: [.green.opacity(0.10), .clear],
                                        startPoint: .top, endPoint: .bottom)
                     )
                     LineMark(
-                        x: .value("Heure", point.timestamp),
-                        y: .value("Niveau", point.percentage)
+                        x: .value("时间", point.timestamp),
+                        y: .value("电量", point.percentage)
                     )
                     .foregroundStyle(.green)
                     .lineStyle(StrokeStyle(lineWidth: 1.8))
                 }
                 .chartYScale(domain: 0...100)
-                // Axe honnête : les vraies dernières 24 h, même si les
-                // données n'en couvrent qu'un segment (il grandira).
                 .chartXScale(domain: Date.now.addingTimeInterval(-24 * 3600)...Date.now)
                 .chartYAxis {
                     AxisMarks(values: [0, 25, 50, 75, 100])
@@ -108,17 +99,15 @@ struct HistoryView: View {
         .card()
     }
 
-    // MARK: - Top du jour
-
     private var topAppsCard: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Top du jour")
+            Text("今日 Top")
                 .font(.headline)
 
             if processes.source == .estimation && topApps.isEmpty {
-                emptyState("Activez le mode précision pour suivre l'énergie par application.")
+                emptyState("开启精确模式后可按 App 统计能耗。")
             } else if topApps.isEmpty {
-                emptyState("Les totaux du jour apparaîtront d'ici quelques minutes.")
+                emptyState("今日统计将在几分钟后出现。")
             } else {
                 let maxEnergy = topApps.first?.energyMWh ?? 1
                 VStack(spacing: 10) {

@@ -1,8 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// Panneau détail permanent du dashboard : l'application sélectionnée dans le
-/// classement, en direct — avec son coût en autonomie.
+/// 主界面右侧详情面板：选中 App 的实时功耗与续航代价。
 struct AppDetailPanel: View {
     @Environment(BatteryService.self) private var battery
     @Environment(ProcessService.self) private var processes
@@ -17,7 +16,7 @@ struct AppDetailPanel: View {
                     Image(systemName: "cursorarrow.click.2")
                         .font(.title2)
                         .foregroundStyle(.tertiary)
-                    Text("Sélectionnez une application")
+                    Text("请选择一个应用程序")
                         .font(.callout)
                         .foregroundStyle(.secondary)
                 }
@@ -38,7 +37,7 @@ struct AppDetailPanel: View {
                     Text(app.name)
                         .font(.headline)
                         .lineLimit(1)
-                    Text(app.bundleID ?? "processus système · PID \(app.id)")
+                    Text(app.bundleID ?? "系统进程 · PID \(app.id)")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                         .lineLimit(1)
@@ -52,7 +51,7 @@ struct AppDetailPanel: View {
                     .monospacedDigit()
                     .contentTransition(.numericText())
                     .foregroundStyle(app.displayColor)
-                Text(processes.source == .precision ? "en ce moment" : "pts d'impact")
+                Text(processes.source == .precision ? "当前" : "影响分")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -60,7 +59,7 @@ struct AppDetailPanel: View {
             VStack(alignment: .leading, spacing: 4) {
                 Sparkline(values: app.history, color: app.displayColor)
                     .frame(height: 42)
-                Text("2 dernières minutes")
+                Text("最近 2 分钟")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
@@ -79,19 +78,16 @@ struct AppDetailPanel: View {
                     }
                 }
                 GridRow {
-                    Text("Processus").foregroundStyle(.secondary)
+                    Text("进程").foregroundStyle(.secondary)
                     Text("\(app.processCount)")
                 }
             }
             .font(.caption)
 
-            // La répartition n'apparaît que si elle apporte de l'info :
-            // plusieurs membres, ou un membre unique au nom différent du
-            // groupe (ex : la VM Virtualization sous limactl).
             if !app.topChildren.isEmpty,
                app.topChildren.count > 1 || app.topChildren.first?.name != app.name {
                 VStack(alignment: .leading, spacing: 5) {
-                    Text("Répartition")
+                    Text("进程分布")
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.secondary)
                     ForEach(app.topChildren, id: \.name) { child in
@@ -108,7 +104,7 @@ struct AppDetailPanel: View {
                     }
                     if app.processCount > app.topChildren.count {
                         let others = app.processCount - app.topChildren.count
-                        Text(others == 1 ? "et 1 autre processus" : "et \(others) autres processus")
+                        Text(others == 1 ? "另有 1 个进程" : "另有 \(others) 个进程")
                             .font(.caption2)
                             .foregroundStyle(.tertiary)
                     }
@@ -118,11 +114,11 @@ struct AppDetailPanel: View {
             if app.isRunaway || app.isBackgroundActive {
                 VStack(alignment: .leading, spacing: 4) {
                     if app.isRunaway {
-                        Label("Consommation en forte hausse", systemImage: "flame.fill")
+                        Label("功耗急剧上升", systemImage: "flame.fill")
                             .foregroundStyle(.red)
                     }
                     if app.isBackgroundActive {
-                        Label("Consomme en arrière-plan", systemImage: "moon.fill")
+                        Label("后台仍在耗电", systemImage: "moon.fill")
                             .foregroundStyle(.indigo)
                     }
                 }
@@ -139,9 +135,9 @@ struct AppDetailPanel: View {
                     Button(role: .destructive) {
                         running.terminate()
                     } label: {
-                        Label("Quitter l'app", systemImage: "xmark.circle")
+                        Label("退出 App", systemImage: "xmark.circle")
                     }
-                    Text("équivaut à ⌘Q")
+                    Text("相当于 ⌘Q")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }
@@ -150,14 +146,11 @@ struct AppDetailPanel: View {
         .animation(.default, value: app)
     }
 
-    /// Le bloc signature : ce que cette app coûte en temps de batterie.
-    /// Calculé sur les moyennes glissantes (drain 2 min, conso soutenue de
-    /// l'app) : l'estimation ne saute pas au gré des pics instantanés.
     @ViewBuilder
     private func autonomyCost(_ app: AppPower) -> some View {
         let snap = battery.snapshot
         VStack(alignment: .leading, spacing: 4) {
-            Text("Coût d'autonomie")
+            Text("续航代价")
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
 
@@ -170,20 +163,20 @@ struct AppDetailPanel: View {
                         .monospacedDigit()
                         .contentTransition(.numericText())
                         .foregroundStyle(.green)
-                    Text("en quittant cette app")
+                    Text("退出此 App 可多得")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
-                Text("autonomie \(TimeFormat.hours(now)) → \(TimeFormat.hours(now + gain / 60))"
-                     + (snap.isExternalConnected ? " · si vous étiez sur batterie" : ""))
+                Text("续航 \(TimeFormat.hours(now)) → \(TimeFormat.hours(now + gain / 60))"
+                     + (snap.isExternalConnected ? " · 若当前用电池" : ""))
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             } else if processes.source == .estimation {
-                Text("Activez le mode précision pour le coût en minutes.")
+                Text("开启精确模式后可显示「少续航多少分钟」。")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             } else {
-                Text("Impact négligeable sur l'autonomie.")
+                Text("对续航影响可忽略。")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
             }
@@ -212,14 +205,12 @@ struct AppDetailPanel: View {
         }
     }
 
-    /// « 42 % d'un cœur » sous 100 %, « ≈ 2,8 cœurs » au-delà.
     private func cpuText(_ percent: Double) -> String {
         percent >= 100
-            ? String(format: "≈ %.1f cœurs", percent / 100)
-            : String(format: "%.0f %% d'un cœur", percent)
+            ? String(format: "≈ %.1f 核", percent / 100)
+            : String(format: "%.0f %% 单核", percent)
     }
 
-    /// Métrique d'un sous-processus : mW/W en précision, % CPU en estimation.
     private func childMetricText(_ metric: Double) -> String {
         if processes.source == .precision {
             return metric < 1000

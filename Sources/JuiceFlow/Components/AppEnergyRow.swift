@@ -20,14 +20,14 @@ struct AppEnergyRow: View {
                         .font(.callout)
                         .lineLimit(1)
                     if app.isRunaway {
-                        badge("flame.fill", .red, help: "Consommation en forte hausse")
+                        badge("flame.fill", .red, help: "功耗急剧上升")
                     }
                     if app.isBackgroundActive {
-                        badge("moon.fill", .indigo, help: "Consomme en arrière-plan")
+                        badge("moon.fill", .indigo, help: "后台仍在耗电")
                     }
                 }
                 if app.processCount > 1 {
-                    Text("\(app.processCount) processus")
+                    Text("\(app.processCount) 个进程")
                         .font(.caption2)
                         .foregroundStyle(.tertiary)
                 }

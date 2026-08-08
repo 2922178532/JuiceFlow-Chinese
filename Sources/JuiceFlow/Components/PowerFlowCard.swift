@@ -12,7 +12,7 @@ struct PowerFlowCard: View {
         HStack(spacing: 2) {
             node(
                 icon: "powerplug.fill",
-                label: "Chargeur",
+                label: "充电器",
                 value: snapshot.isExternalConnected
                     ? snapshot.adapterWatts.map { String(format: "%.1f W", $0) } ?? "—"
                     : "—",
@@ -28,7 +28,7 @@ struct PowerFlowCard: View {
 
             node(
                 icon: "laptopcomputer",
-                label: "Système",
+                label: "系统",
                 value: snapshot.systemWatts.map { String(format: "%.1f W", $0) } ?? "—",
                 tint: .primary,
                 active: true
@@ -42,7 +42,7 @@ struct PowerFlowCard: View {
 
             node(
                 icon: snapshot.batterySymbol,
-                label: "Batterie",
+                label: "电池",
                 value: snapshot.wattsLabel,
                 tint: snapshot.wattsColor,
                 active: true

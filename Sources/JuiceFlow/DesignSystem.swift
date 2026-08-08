@@ -15,10 +15,10 @@ extension BatterySnapshot {
 
     var stateShortLabel: String {
         switch state {
-        case .charging: "En charge"
-        case .discharging: "Sur batterie"
-        case .full: "Pleine"
-        case .pluggedNotCharging: "En pause"
+        case .charging: "充电中"
+        case .discharging: "用电池"
+        case .full: "已充满"
+        case .pluggedNotCharging: "已暂停"
         }
     }
 
@@ -43,9 +43,9 @@ extension BatterySnapshot {
 
     var timeRemainingCaption: String {
         guard timeRemainingMinutes != nil else {
-            return state == .full ? "batterie pleine" : "calcul en cours"
+            return state == .full ? "已充满" : "正在计算"
         }
-        return state == .charging ? "avant charge complète" : "d'autonomie estimée"
+        return state == .charging ? "后充满" : "预估续航"
     }
 }
 
@@ -87,19 +87,19 @@ extension BatterySnapshot {
 enum TimeFormat {
     static func hours(_ hours: Double) -> String {
         guard hours.isFinite, hours > 0 else { return "—" }
-        guard hours < 24 else { return "> 24 h" }
+        guard hours < 24 else { return "> 24 小时" }
         var minutes = Int(hours * 60)
         // Arrondi aux 5 min au-delà d'une demi-heure : une estimation n'a pas
         // à afficher une fausse précision qui bouge sans arrêt.
         if minutes > 30 { minutes = (minutes + 2) / 5 * 5 }
-        guard minutes >= 60 else { return "\(minutes) min" }
-        return "\(minutes / 60) h \(String(format: "%02d", minutes % 60))"
+        guard minutes >= 60 else { return "\(minutes) 分钟" }
+        return "\(minutes / 60) 小时 \(String(format: "%02d", minutes % 60)) 分"
     }
 
     static func gain(_ minutes: Double) -> String {
         let rounded = Int(minutes.rounded())
-        guard rounded >= 60 else { return "+\(max(rounded, 1)) min" }
-        return "+\(rounded / 60) h \(String(format: "%02d", rounded % 60))"
+        guard rounded >= 60 else { return "+\(max(rounded, 1)) 分钟" }
+        return "+\(rounded / 60) 小时 \(String(format: "%02d", rounded % 60)) 分"
     }
 }
 
@@ -136,21 +136,21 @@ enum DaemonGlyph {
     }
 
     static func forName(_ name: String) -> (symbol: String, color: Color) {
-        if name.contains("WindowServer") || name.contains("Affichage") { return ("display", .blue) }
-        if name.contains("Noyau") || name == "kernel_task" { return ("cpu", .purple) }
+        if name.contains("WindowServer") || name.contains("显示") || name.contains("Affichage") { return ("display", .blue) }
+        if name.contains("内核") || name.contains("Noyau") || name == "kernel_task" { return ("cpu", .purple) }
         if name.localizedCaseInsensitiveContains("spotlight") || name.hasPrefix("mds") {
             return ("magnifyingglass", .indigo)
         }
         if name.contains("iCloud") || name == "bird" { return ("icloud.fill", .cyan) }
         if name.contains("Time Machine") { return ("clock.arrow.circlepath", .teal) }
         if name.contains("Audio") || name == "coreaudiod" { return ("speaker.wave.2.fill", .pink) }
-        if name.contains("Sécurité") || ["trustd", "tccd", "syspolicyd"].contains(name) {
+        if name.contains("安全") || name.contains("Sécurité") || ["trustd", "tccd", "syspolicyd"].contains(name) {
             return ("lock.shield.fill", .green)
         }
-        if name.contains("Bluetooth") { return ("dot.radiowaves.left.and.right", .blue) }
-        if name.contains("Wi-Fi") || name == "airportd" { return ("wifi", .blue) }
-        if name.contains("Analyse") || name.contains("Photos") { return ("photo.on.rectangle", .orange) }
-        if name.contains("Journaux") || name == "logd" { return ("doc.text", .gray) }
+        if name.contains("Bluetooth") || name.contains("蓝牙") { return ("dot.radiowaves.left.and.right", .blue) }
+        if name.contains("Wi-Fi") || name.contains("无线") || name == "airportd" { return ("wifi", .blue) }
+        if name.contains("分析") || name.contains("Analyse") || name.contains("Photos") || name.contains("照片") { return ("photo.on.rectangle", .orange) }
+        if name.contains("日志") || name.contains("Journaux") || name == "logd" { return ("doc.text", .gray) }
         if name.contains("Virtual") || ["limactl", "colima", "docker", "qemu"]
             .contains(where: { name.localizedCaseInsensitiveContains($0) }) {
             return ("shippingbox.fill", .brown)

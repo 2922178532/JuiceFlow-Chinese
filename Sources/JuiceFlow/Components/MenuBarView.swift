@@ -1,30 +1,30 @@
 import AppKit
 import SwiftUI
 
-/// Libellé affiché dans la barre des menus : icône batterie + l'info qui
-/// compte selon le contexte — le drain moyen sur batterie, le % sinon.
+/// 菜单栏标签：始终显示实时系统功耗（瓦）。
 struct MenuBarLabel: View {
     @Environment(BatteryService.self) private var battery
 
     var body: some View {
         let snap = battery.snapshot
         HStack(spacing: 3) {
-            Image(systemName: snap.batterySymbol)
+            Image(systemName: "bolt.fill")
             Text(labelText(snap))
                 .monospacedDigit()
         }
     }
 
     private func labelText(_ snap: BatterySnapshot) -> String {
-        if snap.state == .discharging, let drain = battery.smoothedDrainWatts {
-            return String(format: "%.1f W", drain)
+        // 优先用 SMC 即时系统功耗；不可用时回退到 2 分钟滑动平均。
+        if let watts = snap.systemWatts ?? snap.referenceDrainWatts ?? battery.smoothedDrainWatts,
+           watts > 0 {
+            return String(format: "%.1f W", watts)
         }
-        return "\(snap.percentage) %"
+        return "…"
     }
 }
 
-/// Popover de la barre des menus : l'essentiel en un clin d'œil —
-/// jauge compacte, autonomie, top 5 des gourmandes, accès au dashboard.
+/// 菜单栏弹出面板：紧凑电量、续航、Top 5 耗电 App、快捷入口。
 struct MenuBarView: View {
     @Environment(BatteryService.self) private var battery
     @Environment(ProcessService.self) private var processes
@@ -52,11 +52,11 @@ struct MenuBarView: View {
             Divider()
 
             VStack(alignment: .leading, spacing: 8) {
-                Text("Les plus gourmandes")
+                Text("最耗电")
                     .font(.caption.weight(.semibold))
                     .foregroundStyle(.secondary)
                 if processes.apps.isEmpty {
-                    Text("mesure en cours…")
+                    Text("正在测量…")
                         .font(.caption)
                         .foregroundStyle(.tertiary)
                 } else {
@@ -66,20 +66,18 @@ struct MenuBarView: View {
                 }
             }
 
-            // Discret tant qu'il n'y a rien : une ligne seulement quand une
-            // mise à jour attend, ou pendant son installation.
             if case .available(let release) = updates.phase {
                 Button {
                     Task { await updates.install() }
                 } label: {
-                    Label("Mettre à jour vers \(release.version)", systemImage: "sparkles")
+                    Label("更新到 \(release.version)", systemImage: "sparkles")
                         .font(.caption)
                 }
                 .buttonStyle(.link)
             } else if case .installing = updates.phase {
                 HStack(spacing: 6) {
                     ProgressView().controlSize(.mini)
-                    Text("Mise à jour en cours…")
+                    Text("正在更新…")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -88,9 +86,7 @@ struct MenuBarView: View {
             Divider()
 
             HStack {
-                Button("Ouvrir JuiceFlow") {
-                    // Retour au Dock avant d'ouvrir : l'app redevient une
-                    // application normale tant que la fenêtre est visible.
+                Button("打开 JuiceFlow") {
                     NSApp.setActivationPolicy(.regular)
                     openWindow(id: "main")
                     NSApp.activate(ignoringOtherApps: true)
@@ -102,8 +98,8 @@ struct MenuBarView: View {
                 } label: {
                     Image(systemName: "gearshape")
                 }
-                .help("Réglages")
-                Button("Quitter") { NSApp.terminate(nil) }
+                .help("设置")
+                Button("退出") { NSApp.terminate(nil) }
                     .keyboardShortcut("q")
             }
             .controlSize(.small)
@@ -111,9 +107,6 @@ struct MenuBarView: View {
         .padding(14)
         .frame(width: 300)
         .animation(.default, value: processes.apps)
-        // Le popover compte comme un spectateur : cadence rapide tant
-        // qu'il est ouvert, mode économie sinon. Simples accélérateurs —
-        // la vérité vient de la visibilité réelle (voir syncViewers).
         .onAppear {
             processes.syncViewers()
             updates.checkIfStale()
@@ -164,13 +157,13 @@ struct MenuBarView: View {
     private func headline(_ snap: BatterySnapshot) -> String {
         switch snap.state {
         case .discharging:
-            battery.estimatedAutonomyHours.map { "\(TimeFormat.hours($0)) restantes" } ?? "Sur batterie"
+            battery.estimatedAutonomyHours.map { "剩余 \(TimeFormat.hours($0))" } ?? "用电池中"
         case .charging:
-            snap.timeRemainingMinutes.map { "\(TimeFormat.hours(Double($0) / 60)) → 100 %" } ?? "En charge"
+            snap.timeRemainingMinutes.map { "\(TimeFormat.hours(Double($0) / 60)) → 100 %" } ?? "充电中"
         case .full:
-            "Batterie pleine"
+            "电池已充满"
         case .pluggedNotCharging:
-            "Charge en pause"
+            "充电已暂停"
         }
     }
 
@@ -178,10 +171,10 @@ struct MenuBarView: View {
         let drain = battery.smoothedDrainWatts.map { String(format: "%.1f W", $0) } ?? "…"
         switch snap.state {
         case .discharging:
-            return "\(snap.percentage) % · drain moyen \(drain)"
+            return "\(snap.percentage) % · 平均 \(drain)"
         case .charging, .full, .pluggedNotCharging:
             let autonomy = battery.estimatedAutonomyHours
-                .map { "≈ \(TimeFormat.hours($0)) si débranché" } ?? "conso \(drain)"
+                .map { "拔掉后约 \(TimeFormat.hours($0))" } ?? "功耗 \(drain)"
             return "\(snap.percentage) % · \(autonomy)"
         }
     }

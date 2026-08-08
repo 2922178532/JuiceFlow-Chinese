@@ -21,22 +21,22 @@ struct SessionScore {
            let drain = battery.smoothedDrainWatts, drain > 7 {
             let penalty = min((drain - 7) * 4, 40)
             score -= penalty
-            factors.append("−\(Int(penalty)) · drain élevé (\(String(format: "%.1f", drain)) W)")
+            factors.append("−\(Int(penalty)) · 功耗偏高（\(String(format: "%.1f", drain)) W）")
         }
 
         for app in processes.apps.filter(\.isRunaway).prefix(2) {
             score -= 12
-            factors.append("−12 · \(app.name) s'emballe")
+            factors.append("−12 · \(app.name) 功耗异常")
         }
 
         for app in processes.apps.filter({ $0.isBackgroundActive && !$0.isRunaway }).prefix(3) {
             score -= 6
-            factors.append("−6 · \(app.name) actif en arrière-plan")
+            factors.append("−6 · \(app.name) 后台活跃")
         }
 
         if battery.snapshot.temperature >= 40 {
             score -= 8
-            factors.append("−8 · température élevée")
+            factors.append("−8 · 温度偏高")
         }
 
         return SessionScore(value: max(Int(score.rounded()), 0), factors: factors)

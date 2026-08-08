@@ -190,6 +190,41 @@ struct JuiceFlowApp: App {
                 .environment(processes)
                 .environment(updates)
         }
+        .commands {
+            CommandGroup(replacing: .appInfo) {
+                Button("关于 JuiceFlow") {
+                    NSApplication.shared.orderFrontStandardAboutPanel(options: [
+                        .applicationName: "JuiceFlow",
+                        .applicationVersion: UpdateService.currentVersion,
+                    ])
+                }
+            }
+            CommandGroup(replacing: .appSettings) {
+                Button("设置…") {
+                    NSApp.sendAction(Selector(("showSettingsWindow:")), to: nil, from: nil)
+                }
+                .keyboardShortcut(",", modifiers: .command)
+            }
+            CommandGroup(replacing: .appTermination) {
+                Button("退出 JuiceFlow") {
+                    NSApplication.shared.terminate(nil)
+                }
+                .keyboardShortcut("q")
+            }
+            CommandGroup(replacing: .appVisibility) {
+                Button("隐藏 JuiceFlow") {
+                    NSApplication.shared.hide(nil)
+                }
+                .keyboardShortcut("h")
+                Button("隐藏其他") {
+                    NSApplication.shared.hideOtherApplications(nil)
+                }
+                .keyboardShortcut("h", modifiers: [.command, .option])
+                Button("全部显示") {
+                    NSApplication.shared.unhideAllApplications(nil)
+                }
+            }
+        }
     }
 }
 

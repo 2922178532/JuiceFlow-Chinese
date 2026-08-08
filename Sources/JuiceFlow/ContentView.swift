@@ -21,9 +21,9 @@ struct ContentView: View {
                 dashboard(battery.snapshot)
             } else {
                 ContentUnavailableView(
-                    "Aucune batterie détectée",
+                    "未检测到电池",
                     systemImage: "battery.slash",
-                    description: Text("JuiceFlow nécessite un Mac portable.")
+                    description: Text("JuiceFlow 需要 Mac 笔记本电脑。")
                 )
                 .padding(40)
             }
@@ -70,19 +70,19 @@ struct ContentView: View {
             Button {
                 Task { await updates.install() }
             } label: {
-                Label("Mise à jour \(release.version)", systemImage: "sparkles")
+                Label("更新 \(release.version)", systemImage: "sparkles")
                     .font(.caption.weight(.medium))
             }
             .buttonStyle(.borderedProminent)
             .controlSize(.small)
             .tint(.teal)
             .help(release.notes.isEmpty
-                  ? "Télécharge, installe et relance JuiceFlow."
+                  ? "下载、安装并重新启动 JuiceFlow。"
                   : release.notes)
         } else if case .installing = updates.phase {
             HStack(spacing: 6) {
                 ProgressView().controlSize(.small)
-                Text("Mise à jour…")
+                Text("正在更新…")
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
@@ -93,8 +93,8 @@ struct ContentView: View {
         VStack(spacing: 12) {
             ZStack {
                 Picker("", selection: $tab) {
-                    Text("Temps réel").tag(Tab.live)
-                    Text("Historique").tag(Tab.history)
+                    Text("实时").tag(Tab.live)
+                    Text("历史").tag(Tab.history)
                 }
                 .pickerStyle(.segmented)
                 .frame(width: 240)
@@ -163,22 +163,22 @@ struct ContentView: View {
         return VStack(alignment: .leading, spacing: 10) {
             StatChip(icon: "speedometer", color: score.color,
                      value: "\(score.value)",
-                     label: "score de session",
+                     label: "本次评分",
                      showsBackground: false)
                 .help(score.factors.isEmpty
-                      ? "Session saine : rien à signaler."
+                      ? "本次使用状态良好，暂无异常。"
                       : score.factors.joined(separator: "\n"))
             StatChip(icon: "heart.fill", color: .pink,
                      value: String(format: "%.0f %%", snap.healthPercent),
-                     label: "Santé · \(snap.nominalCapacity) mAh",
+                     label: "健康度 · \(snap.nominalCapacity) mAh",
                      showsBackground: false)
             StatChip(icon: "thermometer.medium", color: .orange,
                      value: String(format: "%.1f °C", snap.temperature),
-                     label: snap.temperature < 40 ? "Température normale" : "Température élevée",
+                     label: snap.temperature < 40 ? "温度正常" : "温度偏高",
                      showsBackground: false)
             StatChip(icon: "arrow.triangle.2.circlepath", color: .blue,
                      value: "\(snap.cycleCount)",
-                     label: "Cycles · max ~1000",
+                     label: "循环次数 · 约 1000 次",
                      showsBackground: false)
         }
     }
@@ -207,18 +207,18 @@ struct ContentView: View {
         case .discharging:
             return battery.estimatedAutonomyHours.map { TimeFormat.hours($0) } ?? "…"
         case .charging:
-            return snap.timeRemainingMinutes.map { TimeFormat.hours(Double($0) / 60) } ?? "En charge"
+            return snap.timeRemainingMinutes.map { TimeFormat.hours(Double($0) / 60) } ?? "充电中"
         case .full, .pluggedNotCharging:
-            return battery.estimatedAutonomyHours.map { "≈ \(TimeFormat.hours($0))" } ?? "Branché"
+            return battery.estimatedAutonomyHours.map { "≈ \(TimeFormat.hours($0))" } ?? "已接通电源"
         }
     }
 
     private func headlineLabel(_ snap: BatterySnapshot) -> String {
         switch snap.state {
-        case .discharging: "d'autonomie restante"
-        case .charging: snap.timeRemainingMinutes != nil ? "avant charge complète" : ""
+        case .discharging: "剩余续航"
+        case .charging: snap.timeRemainingMinutes != nil ? "后充满" : ""
         case .full, .pluggedNotCharging:
-            battery.estimatedAutonomyHours != nil ? "d'autonomie si débranché" : ""
+            battery.estimatedAutonomyHours != nil ? "拔掉电源后可用" : ""
         }
     }
 
@@ -226,15 +226,15 @@ struct ContentView: View {
         let drain = battery.smoothedDrainWatts.map { String(format: "%.1f W", $0) } ?? "…"
         switch snap.state {
         case .discharging:
-            return "au rythme moyen des 2 dernières minutes · \(drain)"
+            return "按最近 2 分钟平均速率 · \(drain)"
         case .charging:
             let autonomy = battery.estimatedAutonomyHours
-                .map { "≈ \(TimeFormat.hours($0)) d'autonomie si débranché" } ?? "calcul en cours"
-            return "\(autonomy) · conso moyenne \(drain)"
+                .map { "拔掉电源后约 \(TimeFormat.hours($0))" } ?? "正在计算"
+            return "\(autonomy) · 平均功耗 \(drain)"
         case .full:
-            return "batterie pleine · consommation moyenne \(drain)"
+            return "电池已充满 · 平均功耗 \(drain)"
         case .pluggedNotCharging:
-            return "charge en pause · consommation moyenne \(drain)"
+            return "充电已暂停 · 平均功耗 \(drain)"
         }
     }
 
@@ -243,38 +243,37 @@ struct ContentView: View {
     private var appsSection: some View {
         VStack(alignment: .leading, spacing: 12) {
             HStack(alignment: .firstTextBaseline, spacing: 8) {
-                Text("Impact énergétique")
+                Text("能耗影响")
                     .font(.headline)
                 sourceBadge
                 Spacer()
-                Text("\(processes.trackedProcessCount) processus")
+                Text("\(processes.trackedProcessCount) 个进程")
                     .font(.caption2)
                     .foregroundStyle(.tertiary)
                     .lineLimit(1)
             }
             .help(processes.source == .precision
-                ? "Mesure officielle powermetrics en watts réels : CPU (cœurs P/E), GPU et wakeups, processus système compris."
-                : "Score estimé à partir du CPU (même échelle que le Moniteur d'activité : ~100 ≈ un cœur saturé). Activez la précision pour des watts réels, GPU et processus système compris.")
-            .alert("Activer le mode précision", isPresented: $showPrecisionSetup) {
-                Button("Activer") {
+                ? "Apple 官方 powermetrics 真实瓦数：含 CPU（P/E 核）、GPU、唤醒次数及系统进程。"
+                : "根据 CPU 估算的分数（与活动监视器类似：约 100 ≈ 单核满载）。开启精确模式可显示真实瓦数、GPU 及系统进程。")
+            .alert("开启精确模式", isPresented: $showPrecisionSetup) {
+                Button("开启") {
                     Task { await processes.powerMetrics.installAuthorizationAndStart() }
                 }
-                Button("Annuler", role: .cancel) {}
+                Button("取消", role: .cancel) {}
             } message: {
                 Text("""
-                JuiceFlow utilisera powermetrics, l'outil de mesure d'Apple, \
-                pour un impact énergétique exact : cœurs P/E, GPU et processus \
-                système (WindowServer…) compris.
+                JuiceFlow 将使用 Apple 的 powermetrics 测量工具，\
+                精确显示各 App 能耗：含 P/E 核、GPU 及系统进程（如 WindowServer）。
 
-                Une règle sudo limitée à powermetrics sera créée pour votre \
-                utilisateur. Mot de passe administrateur demandé une seule fois.
+                将为你的用户创建一条仅限 powermetrics 的 sudo 规则，\
+                只需输入一次管理员密码。
                 """)
             }
 
             if processes.apps.isEmpty {
                 HStack(spacing: 8) {
                     ProgressView().controlSize(.small)
-                    Text("Première mesure en cours…")
+                    Text("正在进行首次测量…")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }
@@ -301,16 +300,16 @@ struct ContentView: View {
     @ViewBuilder
     private var sourceBadge: some View {
         if processes.source == .precision {
-            badgeLabel("précision", color: .teal)
+            badgeLabel("精确", color: .teal)
         } else {
-            badgeLabel("estimation", color: .orange)
+            badgeLabel("估算", color: .orange)
             if case .unavailable = processes.powerMetrics.state {
-                Button("passer en précision") { showPrecisionSetup = true }
+                Button("开启精确模式") { showPrecisionSetup = true }
                     .buttonStyle(.link)
                     .font(.caption2)
             } else if case .failed = processes.powerMetrics.state {
-                badgeLabel("erreur powermetrics", color: .red)
-                    .help("Le flux powermetrics s'est interrompu — repli automatique sur l'estimation.")
+                badgeLabel("powermetrics 错误", color: .red)
+                    .help("powermetrics 数据流中断 — 已自动回退到估算模式。")
             }
         }
     }

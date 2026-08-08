@@ -12,6 +12,9 @@ rm -rf "$APP"
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp ".build/$CONFIG/JuiceFlow" "$APP/Contents/MacOS/JuiceFlow"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
+if [[ -d Resources/zh-Hans.lproj ]]; then
+  cp -R Resources/zh-Hans.lproj "$APP/Contents/Resources/"
+fi
 if [[ -f Resources/AppIcon.icns ]]; then
   cp Resources/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 fi

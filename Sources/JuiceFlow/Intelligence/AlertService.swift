@@ -9,9 +9,9 @@ enum AlertSensitivity: String, CaseIterable, Identifiable {
 
     var label: String {
         switch self {
-        case .low: "Tolérante"
-        case .normal: "Normale"
-        case .high: "Sensible"
+        case .low: "宽松"
+        case .normal: "正常"
+        case .high: "敏感"
         }
     }
 
@@ -82,9 +82,9 @@ final class AlertService {
 
     private func configureNotifications() {
         let center = UNUserNotificationCenter.current()
-        let quit = UNNotificationAction(identifier: "quit", title: "Quitter l'app",
+        let quit = UNNotificationAction(identifier: "quit", title: "退出 App",
                                         options: [.destructive])
-        let snooze = UNNotificationAction(identifier: "snooze", title: "Ignorer 2 h")
+        let snooze = UNNotificationAction(identifier: "snooze", title: "忽略 2 小时")
         center.setNotificationCategories([
             UNNotificationCategory(identifier: Self.category, actions: [quit, snooze],
                                    intentIdentifiers: [])
@@ -150,12 +150,12 @@ final class AlertService {
     private func notify(_ app: AppPower, runaway: Bool) {
         let content = UNMutableNotificationContent()
         content.title = runaway
-            ? "\(app.name) s'emballe 🔥"
-            : "\(app.name) consomme en arrière-plan 🌙"
-        var body = "≈ \(app.displayValue) en ce moment."
+            ? "\(app.name) 功耗异常 🔥"
+            : "\(app.name) 后台耗电 🌙"
+        var body = "当前约 \(app.displayValue)。"
         if let watts = app.sustainedWatts,
            let gain = battery.autonomyGainMinutes(freeingWatts: watts) {
-            body += " La quitter rendrait \(TimeFormat.gain(gain)) d'autonomie."
+            body += " 退出可多 \(TimeFormat.gain(gain)) 续航。"
         }
         content.body = body
         content.sound = .default
@@ -170,8 +170,8 @@ final class AlertService {
 
     private func sendTestAlert() {
         let content = UNMutableNotificationContent()
-        content.title = "Test JuiceFlow 🔥"
-        content.body = "Le tuyau de notification fonctionne. Les boutons Quitter/Ignorer sont câblés."
+        content.title = "JuiceFlow 测试 🔥"
+        content.body = "通知通道正常。退出 / 忽略按钮已连接。"
         content.sound = .default
         content.categoryIdentifier = Self.category
         content.userInfo = ["pid": -1, "name": "test"]
